@@ -14,11 +14,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: windows-x64, os: windows-latest, script: 'scripts\build-windows.bat x64', shell: cmd }
-          - { name: windows-aarch64, os: windows-latest, script: 'scripts\build-windows.bat ARM64', shell: cmd }
-          - { name: linux-x64, os: ubuntu-22.04, script: scripts/build-unix.sh, shell: bash }
-          - { name: linux-aarch64, os: ubuntu-22.04-arm, script: scripts/build-unix.sh, shell: bash }
-          - { name: macos, os: macos-latest, script: scripts/build-unix.sh, shell: bash }
+          - { name: windows-x64, os: windows-latest, script: 'scripts\build-windows.bat x64' }
+          - { name: windows-aarch64, os: windows-latest, script: 'scripts\build-windows.bat ARM64' }
+          - { name: linux-x64, os: ubuntu-22.04, script: scripts/build-unix.sh }
+          - { name: linux-aarch64, os: ubuntu-22.04-arm, script: scripts/build-unix.sh }
+          - { name: macos, os: macos-latest, script: scripts/build-unix.sh }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,7 +27,6 @@ jobs:
         if: startsWith(matrix.name, 'linux')
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - name: Build
-        shell: ${{ matrix.shell }}
         run: ${{ matrix.script }}
       - uses: actions/upload-artifact@v7
         with:
