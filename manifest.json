@@ -1,0 +1,27 @@
+{
+  "provides": "nfd",
+  "sources": ["src/**"],
+  "linklib-dir": "libs",
+  "targets": {
+    "windows-x64": {
+      "linked-libraries": ["nfd", "ole32", "uuid", "shell32"],
+      "wincrt": "dynamic"
+    },
+    "windows-aarch64": {
+      "linked-libraries": ["nfd", "ole32", "uuid", "shell32"],
+      "wincrt": "dynamic"
+    },
+    "linux-x64": {
+      "linked-libraries": ["nfd", "dbus-1", "c"]
+    },
+    "linux-aarch64": {
+      "linked-libraries": ["nfd", "dbus-1", "c"]
+    },
+    "macos-x64": {
+      "linked-libraries": ["nfd", "AppKit.framework", "UniformTypeIdentifiers.framework", "c"]
+    },
+    "macos-aarch64": {
+      "linked-libraries": ["nfd", "AppKit.framework", "UniformTypeIdentifiers.framework", "c"]
+    }
+  }
+}
