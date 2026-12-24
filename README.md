@@ -5,7 +5,7 @@ Unofficial [C3](https://c3-lang.org/) bindings for [nativefiledialog-extended](h
 All the dialog code is the work of others:
 
 - [nativefiledialog-extended](https://github.com/btzy/nativefiledialog-extended) by Bernard Teo and contributors
-- [Native File Dialog](https://github.com/mlabbe/nativefiledialog) by Michael Labbe and contributors, which it is based on
+- [Native File Dialog](https://github.com/mlabbe/nativefiledialog) by Michael Labbe and contributors, the library that nativefiledialog-extended is based on
 
 This project only adds the C3 bindings and the builds. It is not affiliated with the original authors.
 
@@ -19,7 +19,7 @@ This project only adds the C3 bindings and the builds. It is not affiliated with
 "dependencies": ["nfd"]
 ```
 
-A clone of this repository doesn't contain the native libraries. To use one, build them first (see [Build](#build)).
+A clone of this repository doesn't contain the native libraries. If you use a clone, build them first (see [Build](#build)).
 
 Made for C3 0.8.7.
 
@@ -59,7 +59,7 @@ fn int main() {
 
 - The first argument is the allocator for the result. Free a `String[]` with `nfd::freePaths`.
 - Everything else is optional and can be passed by name: `filters` (files only), `defaultPath`, `defaultName` (save only), `parent`, `title`, `acceptLabel` and `cancelLabel`.
-- A dialog returns `nfd::CANCELLED` when the user closes it and `nfd::FAILED` on an error. `nfd::getError()` has the details.
+- A dialog returns `nfd::CANCELLED` when the user cancels or closes it and `nfd::FAILED` on an error. `nfd::getError()` has the details.
 - The C functions are in `nfd::raw`, for example `raw::openDialogU8With` for `NFD_OpenDialogU8_With`.
 
 See [example](example/src/main.c3) for all the dialogs. After building the library, run it with `c3c run` in the `example` folder.
@@ -70,20 +70,26 @@ Pass a native window handle as `parent` to keep the dialog above your window:
 
 ```c3
 nfd::WindowHandle parent = { WINDOWS, hwnd };
-nfd::WindowHandle parent = { COCOA, nsWindow };
-nfd::WindowHandle parent = { X11, (void*)(uptr)windowId };
+String? path = nfd::openFile(mem, parent: parent);
 ```
 
-`X11` takes the window ID itself, not a pointer to it. It has no effect under XWayland. Wayland windows are not supported by the included Linux library.
+| Platform | Value |
+|---|---|
+| Windows | `{ WINDOWS, hwnd }` |
+| macOS | `{ COCOA, nsWindow }` |
+| Linux (X11) | `{ X11, (void*)(uptr)windowId }` |
+
+`X11` takes the window ID itself, not a pointer to it. It has no effect under XWayland. The included Linux library doesn't support Wayland windows.
 
 ### Threads
 
 Dialogs block the thread that opens them. Open only one at a time.
 
-- Call `init` on the thread that uses the dialogs, after your window library is initialized, and `quit` on the same thread.
+Call `init` on the thread that opens the dialogs, after you initialize your window library, and call `quit` on the same thread. If that isn't the main thread, wrap the calls in `@pool_init(mem, 64 * 1024) { ... };`, because C3 creates the temp allocator only for the main thread.
+
+- **Windows:** any thread works. If you pass a parent window, the thread that owns it must keep handling its messages, otherwise the dialog doesn't open.
+- **Linux:** any thread works.
 - **macOS:** use the main thread only.
-- **Windows and Linux:** another thread works. On Windows, the thread that owns the parent window must keep handling its messages.
-- On a new thread, wrap the calls in `@pool_init(mem, 64 * 1024) { ... };`, because C3 creates the temp allocator only for the main thread.
 
 ## Platforms
 
