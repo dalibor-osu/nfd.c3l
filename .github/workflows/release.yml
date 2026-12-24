@@ -50,6 +50,10 @@ jobs:
           pattern: libs-*
           path: libs
           merge-multiple: true
+      - name: Set version
+        run: |
+          jq --arg version "${TAG#v}" '.version = $version' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
       - name: Pack
         run: zip -r nfd.c3l manifest.json README.md LICENSE LICENSE-nativefiledialog-extended src libs
       - name: Publish
